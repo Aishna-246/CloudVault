@@ -123,57 +123,8 @@ These metrics represent application-recorded storage usage, not exact AWS billin
 
 ## System Architecture
 
-```mermaid
-flowchart TD
-    U[User / Web Browser]
+<img width="1343" height="811" alt="image" src="https://github.com/user-attachments/assets/d15bb608-44a2-453e-807c-9b87065681fa" />
 
-    subgraph AWS[AWS Cloud - Sydney Region]
-        subgraph EC2[Amazon EC2 - Ubuntu 24.04]
-            API[FastAPI Backend]
-            W[Python Background Worker]
-        end
-
-        R[(S3 Raw Bucket)]
-        P[(S3 Processed Bucket)]
-
-        D1[(DynamoDB Files Table)]
-        D2[(DynamoDB UserFiles Table)]
-
-        Q[Amazon SQS Job Queue]
-        DLQ[Dead Letter Queue]
-
-        IAM[AWS IAM Runtime Role]
-        CF[AWS CloudFormation]
-
-        API -->|Metadata and status| D1
-        API -->|Tenant references| D2
-        API -->|Verify original| R
-        API -->|Enqueue job| Q
-        P -.->|Signed download access| API
-
-        Q -->|Processing message| W
-        Q -->|Repeated failures| DLQ
-
-        R -->|Original file| W
-        W -->|Processed file| P
-        W -->|Update status| D1
-
-        IAM -.-> API
-        IAM -.-> W
-
-        CF -.-> EC2
-        CF -.-> R
-        CF -.-> P
-        CF -.-> D1
-        CF -.-> D2
-        CF -.-> Q
-        CF -.-> IAM
-    end
-
-    U <-->|SSH tunnel and REST API| API
-    U -->|Presigned PUT| R
-    P -->|Presigned GET| U
-```
 
 ## Technology Stack
 
